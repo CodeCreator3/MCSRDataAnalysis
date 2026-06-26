@@ -12,6 +12,7 @@ import requests
 import json
 import math
 import csv
+import time
 from datetime import datetime
 
 BASE_URL = "https://api.mcsrranked.com"
@@ -185,7 +186,7 @@ def export_match_rows_to_csv(rows: list[Dict[str, Any]], filename: str) -> None:
 
 def print_match_stats() -> None:
 	# Simple demo: get only the last X match IDs first, then fetch details for those IDs.
-	total = 10
+	total = 10000
 	print(f'Fetching the last {total} match IDs...')
 	try:
 		match_ids = get_recent_match_ids_paginated(total=total, per_page=100, match_type=2)
@@ -313,6 +314,9 @@ def print_match_stats() -> None:
 	count = 0
 	for match_id in match_ids:
 		count += 1
+		if count%401==400:
+			print("waiting 10 minutes...")
+			time.sleep(600) # wait 10 mins between sets of requests
 		print(f'Fetching {count}/{total}')
 		match = get_match_info(match_id)
 		winner_elo = get_winner_match_elo(match)
